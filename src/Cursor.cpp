@@ -15,6 +15,8 @@
 #include <Geode/binding/PlatformToolbox.hpp>
 #include <Geode/binding/PlayLayer.hpp>
 #include <Geode/binding/RetryLevelLayer.hpp>
+#include <asp/fs/Path.hpp>
+#include <asp/fs/fs.hpp>
 #include <filesystem>
 #include <map>
 #include <string>
@@ -35,17 +37,16 @@ void Cursor::recreate(){
     auto Preset = Mod::get()->getSavedValue<std::string>("Presets","Custom");
     bool IsCustom = Preset == "Custom";
     
-    auto defaultCursor = Mod::get()->getSettingValue<std::filesystem::path>("DefaultCursor");
-    auto hoveredCursor = Mod::get()->getSettingValue<std::filesystem::path>("HoveredCursor");
-    auto HoldCursor = Mod::get()->getSettingValue<std::filesystem::path>("HoldCursor");
+    auto defaultCursor = Mod::get()->getSettingValue<asp::fs::Path>("DefaultCursor");
+    auto hoveredCursor = Mod::get()->getSettingValue<asp::fs::Path>("HoveredCursor");
+    auto HoldCursor = Mod::get()->getSettingValue<asp::fs::Path>("HoldCursor");
 
-    std::map<CursorTypes, std::filesystem::path> texturesPath = {
+    std::map<CursorTypes, asp::fs::Path> texturesPath = {
         {CursorTypes::Default, defaultCursor},
         {CursorTypes::Hovered, hoveredCursor},
         {CursorTypes::Hold, HoldCursor}
     };
-    
-    if(IsCustom && (defaultCursor.empty() || !std::filesystem::exists(defaultCursor))){
+    if(IsCustom && (defaultCursor.empty() || !asp::fs::exists(defaultCursor))){
         m_active = false;
         PlatformToolbox::showCursor();
        // CCEGLView::sharedOpenGLView()->showCursor(true);

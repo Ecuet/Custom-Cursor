@@ -12,7 +12,7 @@
 	"developer": "ecuet",
 	"description": "Allows you to customize your cursor yourself",
 	"dependencies": {
-		"alphalaneous.alphas_geode_utils": ">=1.1.8",
+		"alphalaneous.alphas_geode_utils": ">=1.3.0-beta.1",
 		"geode.node-ids": ">=v1.20.0",
 		"prevter.imageplus": ">=1.1.0"
 		

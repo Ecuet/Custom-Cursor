@@ -24,7 +24,7 @@
 #include "Geode/modify/CCLayer.hpp"
 #include "Geode/modify/CCMenuItem.hpp"
 #include "Geode/modify/MenuLayer.hpp"
-#include <alphalaneous.alphas_geode_utils/include/ObjectModify.hpp>
+#include <alphalaneous.alphas_geode_utils/ObjectModify.hpp>
 #include "Geode/ui/Button.hpp"
 #include "CursorMenu.hpp"
 
@@ -90,16 +90,15 @@ class $baseModify(MyBT, Button){
 
 $on_mod(Loaded) {
 	auto Cursor = Cursor::get();
-    listenForSettingChanges<std::filesystem::path>("DefaultCursor", [](std::filesystem::path p){
+    listenForSettingChanges<asp::fs::Path>("DefaultCursor", [](asp::fs::Path p){
 		Cursor::get()->recreate();
 	});
-	listenForSettingChanges<std::filesystem::path>("HoveredCursor", [](std::filesystem::path p){
+	listenForSettingChanges<asp::fs::Path>("HoveredCursor", [](asp::fs::Path p){
 		Cursor::get()->recreate();
 	});
-	listenForSettingChanges<std::filesystem::path>("HoldCursor", [](std::filesystem::path p){
+	listenForSettingChanges<asp::fs::Path>("HoldCursor", [](asp::fs::Path p){
 		Cursor::get()->recreate();
 	});
-
 	listenForSettingChanges<bool>("DisableHoveredCursor", [](bool s){
 		Cursor::get()->recreate();
 	});
