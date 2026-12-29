@@ -15,6 +15,7 @@
 #include <Geode/binding/PlatformToolbox.hpp>
 #include <Geode/binding/PlayLayer.hpp>
 #include <Geode/binding/RetryLevelLayer.hpp>
+#include <Geode/binding/TraceGroupOutline.hpp>
 #include <asp/fs/Path.hpp>
 #include <asp/fs/fs.hpp>
 #include <filesystem>
@@ -25,9 +26,18 @@
 #include "cursorList.hpp"
 
 Cursor::Cursor() {
-    recreate();
+   // recreate();
+}
 
-    
+void Cursor::customSetCursorVisibility(bool state) {
+
+    // if(state) PlatformToolbox::showCursor();
+    // else PlatformToolbox::hideCursor();
+
+}
+
+bool Cursor::getActive() {
+    return m_active;
 }
 
 void Cursor::recreate(){
@@ -48,13 +58,17 @@ void Cursor::recreate(){
     };
     if(IsCustom && (defaultCursor.empty() || !asp::fs::exists(defaultCursor))){
         m_active = false;
+        
         PlatformToolbox::showCursor();
-       // CCEGLView::sharedOpenGLView()->showCursor(true);
+
+        HideSprites();
+
         return;
     }
+    
     m_active = true;
-   //CCEGLView::sharedOpenGLView()->showCursor(false);
-    PlatformToolbox::hideCursor();
+    PlatformToolbox::showCursor();
+
     auto allTypes = {
     CursorTypes::Default,
     CursorTypes::Hold,
@@ -72,6 +86,9 @@ void Cursor::recreate(){
             auto path = texturesPath[type];
             if(!path.empty()){
                 auto Texture = CCTextureCache::sharedTextureCache()->addImage(path.string().c_str(), true);
+                if(!Texture) {
+                    m_activeCursors[type] = false; continue;
+                }
 
                 newSprite = CCSprite::createWithTexture(Texture);
             }
@@ -83,6 +100,11 @@ void Cursor::recreate(){
             std::string path = fmt::format("{}{}.{}", enumToSTRTexture(type), Preset, prefix).c_str();
 
             newSprite = CCSprite::create(fmt::format("{}"_spr,path).c_str());
+        }
+
+        if (!newSprite) {
+            m_activeCursors[type] = false;
+            continue;
         }
        
         //newSprite->setZOrder(5000);
@@ -167,27 +189,23 @@ void Cursor::updateHover(){
     }
 }
 
-void Cursor::togglebyTab() {
-    m_tabToggled = !m_tabToggled;
-
-    if(m_tabToggled) PlatformToolbox::showCursor();
-    else PlatformToolbox::hideCursor();
+void Cursor::HideSprites() {
+     for(auto [type, cursor] : m_cursors){
+        if(cursor) {
+            cursor->setVisible( false);
+        }
+    }
 }
 
-void Cursor::forceDisableTab() {
-    m_tabToggled = false;
-
-    PlatformToolbox::hideCursor();
+std::map<CursorTypes, geode::Ref<cocos2d::CCSprite>>  Cursor::getCursorsSprite() {
+    return m_cursors;
 }
 
 void Cursor::updateCursor(){
-    if(!m_active || !m_cursors[CursorTypes::Default] || m_tabToggled) {
+    if(!m_active || !m_cursors[CursorTypes::Default]) {
         return;
     }
     bool isHoveredCursorDisabled = Mod::get()->getSettingValue<bool>("DisableHoveredCursor");
-
-    PlatformToolbox::hideCursor();
-    //CCEGLView::sharedOpenGLView()->showCursor(false);
 
     if(m_hovered > 0) m_isHovered = true;
     else m_isHovered = false;
@@ -203,25 +221,27 @@ void Cursor::updateCursor(){
         m_currentState = CursorTypes::Default;
     }
     
-    bool showCursor = true;
+    //bool showCursor = true;
 
-    auto pl = PlayLayer::get();
-    if (pl){
-        auto levelretry = pl->getChildByType<RetryLevelLayer>(0);
-        auto completed =  pl->getChildByType<EndLevelLayer>(0);
-        if(!(pl->m_isPaused || levelretry || completed)) showCursor = false;
+    bool showCursor = m_isRealCursorEnabled;
+
+    // auto pl = PlayLayer::get();
+    // if (pl){
+    //     bool menuOpen = pl->m_isPaused
+    //         || pl->getChildByType<RetryLevelLayer>(0)
+    //         || pl->getChildByType<EndLevelLayer>(0);
+
+    //         showCursor = menuOpen ;
         
-    }
+    // }
 
     auto pos = getMousePos() - ccp(0, 2) ;
 
     for(auto [type, cursor] : m_cursors){
         if(cursor) {
             cursor->setPosition(pos); 
-
-            if(!showCursor) {cursor->setVisible(false); continue; } 
             
-            cursor->setVisible(  m_currentState == type);
+            cursor->setVisible(  m_currentState == type && showCursor);
         }
     }
 }

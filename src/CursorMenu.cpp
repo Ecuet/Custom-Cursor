@@ -91,7 +91,7 @@ bool CursorMenu::init(){
         color->addChild(text);
         color->addChild(image);
         color->addChild(menu);
-
+        
         scrollLayer->m_contentLayer->addChild(color);
     }
 
@@ -116,9 +116,12 @@ void CursorMenu::chooseCursor(cocos2d::CCObject* obj){
 
         if(selected == "Custom"){
             FLAlertLayer::create("W-Wait",
-                "To use Custom Texture you need to set it in mod's settings",
+                "To use Custom Textures, you need to set them in mod's settings",
                 ":pray:")->show();
+            
         }
+
+        
     }
    
 }

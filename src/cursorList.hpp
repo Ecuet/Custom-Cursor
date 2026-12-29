@@ -1,11 +1,12 @@
 #include <map>
 #include <vector>
 namespace CursorList {
-    inline std::vector<std::string> m_cursorList = {"Custom", "Pixel","Gothic","Calamitas","Stone","Omori1","Omori2","Pink","Boykisser","GD","MyLittlePony","Maxwell"};
+    inline std::vector<std::string> m_cursorList = {"Custom", "Pixel","Gothic","Calamitas","Stone", "Omori2","Pink","Boykisser","GD","MyLittlePony","Maxwell"};
     inline std::set<std::string> m_animatedCursors = {"Maxwell"};
 
     inline std::map<std::string, float> addScales = {
-        {"Maxwell", 2.f}
+        {"Maxwell", 2.f},
+        {"Pixel", 0.75f}
     };
 
     inline float getScale(std::string name){

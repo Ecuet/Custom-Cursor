@@ -28,9 +28,9 @@ private:
     bool m_isHolding = false;
 
     bool m_active = false;
-    
-    bool m_tabToggled = false;
 
+
+    
 public:
     Cursor();
     Cursor(const Cursor&) = delete;
@@ -51,11 +51,16 @@ public:
     void updateCursor();
     void updateHover();
 
-    void togglebyTab();
-    void forceDisableTab();
+    void HideSprites();
+
+    void customSetCursorVisibility(bool);
+
+    bool getActive();
+
+    std::map<CursorTypes, geode::Ref<cocos2d::CCSprite>> getCursorsSprite();
 
     std::string enumToSTR(CursorTypes type);
     std::string enumToSTRTexture(CursorTypes type);
     
-
+    bool m_isRealCursorEnabled = true;
 };

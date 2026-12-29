@@ -12,8 +12,10 @@
 #include <filesystem>
 #include "Cursor.hpp"
 #include "Geode/cocos/menu_nodes/CCMenu.h"
+#include "Geode/cocos/platform/win32/CCEGLView.h"
 #include "Geode/cocos/robtop/keyboard_dispatcher/CCKeyboardDelegate.h"
 #include "Geode/loader/Loader.hpp"
+#include "Geode/loader/Log.hpp"
 #include "Geode/loader/Mod.hpp"
 #include "Geode/loader/SettingV3.hpp"
 #include "Geode/ui/GeodeUI.hpp"
@@ -24,6 +26,7 @@
 #include "Geode/modify/CCLayer.hpp"
 #include "Geode/modify/CCMenuItem.hpp"
 #include "Geode/modify/MenuLayer.hpp"
+#include <Geode/modify/CCEGLView.hpp>
 #include <alphalaneous.alphas_geode_utils/ObjectModify.hpp>
 #include "Geode/ui/Button.hpp"
 #include "CursorMenu.hpp"
@@ -87,6 +90,26 @@ class $baseModify(MyBT, Button){
 	}
 };
 
+class $modify(CCEGLView) {
+	void showCursor(bool state) {
+		auto cursor = Cursor::get();
+		if(!cursor->getActive()) {
+			CCEGLView::showCursor(state);
+			return;
+		}
+
+		cursor->m_isRealCursorEnabled = state;
+		CCEGLView::showCursor(false);
+	}
+
+    void swapBuffers() {
+		for (auto [i, v] : Cursor::get()->getCursorsSprite()) {
+			if(v) v->visit();
+		}
+
+		CCEGLView::swapBuffers();
+	}
+};
 
 $on_mod(Loaded) {
 	auto Cursor = Cursor::get();
@@ -105,9 +128,7 @@ $on_mod(Loaded) {
 	listenForSettingChanges<double>("CursorScale", [](double s){
 		Cursor::get()->recreate();
 	});
-		listenForSettingChanges<bool>("ModMenusFix", [](bool s){
-		Cursor::get()->forceDisableTab();
-	});
+
 
 	MouseInputEvent().listen([](MouseInputData& data) {
 		if(data.button == geode::MouseInputData::Button::Left){
@@ -115,12 +136,6 @@ $on_mod(Loaded) {
 		}
 	}).leak();
 
-	listenForKeybindSettingPresses("ModMenusFixKeybind", [](Keybind const& keybind, bool down, bool repeat, double timestamp) {
-		bool isFixEnabled = Mod::get()->getSettingValue<bool>("ModMenusFix");
-		if(isFixEnabled && down && !repeat) {
-			Cursor::get()->togglebyTab();
-		}
-	});
 
 	Loader::get()->queueInMainThread([] {
 		CCScheduler::get()->scheduleUpdateForTarget(new SixSeven{}, 2067, false);
@@ -129,22 +144,5 @@ $on_mod(Loaded) {
 	
 }
 $on_game(Loaded) {
-	auto wasWarningShown = Mod::get()->getSavedValue<bool>("warningshown", false);
-
-	if(!wasWarningShown) {
-		auto tabModList = {"eclipse.eclipse-menu","absolllute.megahack","thesillydoggo.qolmod","firee.prism", "tobyadd.gdh"};
-		for(auto id: tabModList) {
-			if(geode::Loader::get()->isModLoaded(id)) {
-				geode::createQuickPopup("Warning!", 
-					"Sooo, I noticed you have some mod menus that open with TAB... And they overlap the custom cursor, so I added an experimental feature that fixes it. You can enable it in the settings.", "Ok", "Open Settings", 
-					[](FLAlertLayer* layer, bool btn2) {
-						Mod::get()->setSavedValue<bool>("warningshown", true);
-						if(btn2) {
-							openSettingsPopup(Mod::get(), false);
-						}
-					}
-				);
-			}
-		}
-	}
+    Cursor::get()->recreate();
 }
