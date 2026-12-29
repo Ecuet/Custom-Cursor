@@ -16,6 +16,7 @@
 #include <alphalaneous.alphas_geode_utils/ObjectModify.hpp>
 #include "Geode/ui/Button.hpp"
 #include "CursorMenu.hpp"
+#include <Geode/modify/MenuLayer.hpp>
 
 using namespace geode::prelude;
 
