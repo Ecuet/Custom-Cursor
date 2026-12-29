@@ -12,7 +12,6 @@
 #include "Geode/loader/SettingV3.hpp"
 #include "Geode/utils/Keyboard.hpp"
 #include "Geode/utils/cocos.hpp"
-#include <Geode/modify/CCEGLView.hpp>
 #include <alphalaneous.alphas_geode_utils/ObjectModify.hpp>
 #include "Geode/ui/Button.hpp"
 #include "CursorMenu.hpp"
@@ -77,6 +76,9 @@ class $baseModify(MyBT, Button){
 	}
 };
 
+#ifndef GEODE_IS_ANDROID
+#include <Geode/modify/CCEGLView.hpp>
+
 class $modify(CCEGLView) {
 	void showCursor(bool state) {
 		auto cursor = Cursor::get();
@@ -97,6 +99,9 @@ class $modify(CCEGLView) {
 		CCEGLView::swapBuffers();
 	}
 };
+#endif
+
+
 
 $on_mod(Loaded) {
 	auto Cursor = Cursor::get();
